@@ -18,7 +18,8 @@ const cfg = {
 // If the Firebase keys are missing, login is switched off and the game stays playable.
 export const authEnabled = Boolean(cfg.apiKey && cfg.projectId);
 
-const auth = authEnabled ? getAuth(initializeApp(cfg)) : null;
+export const app = authEnabled ? initializeApp(cfg) : null;
+const auth = authEnabled ? getAuth(app) : null;
 
 export const watchAuth = (cb) => (authEnabled ? onAuthStateChanged(auth, cb) : cb(null));
 export const signUp = (email, pass) => createUserWithEmailAndPassword(auth, email, pass);

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import "./style.css";
 import { authEnabled, watchAuth, logIn, signUp, logOut, resetPass, friendlyError } from "./auth.js";
+import { localBest, saveLocalBest, submitScore, topScores } from "./scores.js";
 
 // ==========================================
 // TEMPLE DASH - ESCAPE THE JUNGLE TEMPLE
@@ -53,6 +54,7 @@ app.innerHTML = `
       <h1 id="overlayTitle">TEMPLE DASH</h1>
       <p id="overlayText">Escape the guardian. Collect 5 golden keys. Open the lost temple portal.<br>
       Arrows / A D = lanes · Space = jump · S = slide · Shift = dash</p>
+      <div id="scoreBoard" class="score-board"></div>
       <div id="authBox" class="auth-box">
         <div id="authForm">
           <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
@@ -889,6 +891,11 @@ function endGame(won) {
   $("startButton").textContent = won ? "PLAY AGAIN" : "RUN AGAIN";
   $("overlay").style.display = "flex";
   renderAuth();
+
+  const final = score();
+  saveLocalBest(final);
+  refreshBoard(final);
+  if (currentUser) submitScore(currentUser, final).then(() => refreshBoard(final)).catch(() => {});
 }
 
 // ==========================================
@@ -969,6 +976,7 @@ function renderAuth() {
   $("authBox").style.display = midRun || !authEnabled ? "none" : "block";
   $("authForm").style.display = signedIn || guest ? "none" : "block";
   $("startButton").style.display = canPlay ? "block" : "none";
+  $("scoreBoard").style.display = midRun ? "none" : "block";
 
   const box = $("authUser");
   box.textContent = "";
@@ -986,6 +994,29 @@ function renderAuth() {
     };
     box.append(label, btn);
   }
+}
+
+async function refreshBoard(lastScore) {
+  const el = $("scoreBoard");
+  el.textContent = "";
+  const line = document.createElement("div");
+  line.className = "board-line";
+  line.textContent = (lastScore !== undefined ? `Score ${lastScore} · ` : "") + `Best ${localBest()}`;
+  el.append(line);
+  try {
+    const rows = await topScores(5);
+    if (!rows.length) return;
+    const title = document.createElement("div");
+    title.className = "board-title";
+    title.textContent = "Top runners";
+    const list = document.createElement("ol");
+    rows.forEach((r) => {
+      const li = document.createElement("li");
+      li.textContent = `${r.name}: ${r.best}`;   // textContent keeps names safe
+      list.append(li);
+    });
+    el.append(title, list);
+  } catch { /* offline or rules not set yet: local best still shows */ }
 }
 
 async function authAction(fn) {
@@ -1026,6 +1057,7 @@ watchAuth((user) => {
   currentUser = user;
   if (user) guest = false;
   renderAuth();
+  refreshBoard();
 });
 
 // ==========================================

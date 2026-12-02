@@ -514,3 +514,32 @@ input {
   display: inline;
   margin: 0;
 }
+
+/* ---------- Scores ---------- */
+
+.score-board {
+  margin-bottom: 16px;
+  color: #d5dce5;
+  font-size: 14px;
+}
+
+.board-line {
+  color: #ffda8a;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.board-title {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #9fb0c2;
+}
+
+.score-board ol {
+  margin: 6px auto 0;
+  padding-left: 22px;
+  width: fit-content;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
