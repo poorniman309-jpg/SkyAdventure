@@ -1,0 +1,430 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --panel: rgba(13, 20, 30, 0.86);
+  --panel-border: rgba(255, 255, 255, 0.22);
+  --gold: #ffd35a;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #101820;
+  font-family: 'Inter', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #a6cdb8;
+  touch-action: none;
+}
+
+#game canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ---------- HUD ---------- */
+
+.hud {
+  position: absolute;
+  z-index: 5;
+  top: calc(16px + var(--safe-top));
+  left: calc(20px + var(--safe-left));
+  right: calc(20px + var(--safe-right));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* No backdrop blur on the HUD: it is expensive over a live WebGL canvas */
+.player-card,
+.stat,
+.speed-card,
+.icon-button,
+.monster-status,
+.power-panel,
+.mission {
+  color: white;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 30px;
+}
+
+.avatar {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  background: #493d35;
+  border: 2px solid #d8b88b;
+  border-radius: 50%;
+}
+
+.hearts {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.stat {
+  width: fit-content;
+  padding: 9px 15px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.monster-status {
+  width: min(370px, 36vw);
+  padding: 11px 16px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.monster-bar {
+  height: 12px;
+  margin-top: 7px;
+  overflow: hidden;
+  background: #292d36;
+  border: 1px solid #858585;
+  border-radius: 20px;
+}
+
+#monsterBar {
+  width: 5%;
+  height: 100%;
+  background: linear-gradient(90deg, #ffb020, #e51c27);
+  border-radius: 20px;
+  transition: width 0.2s;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.speed-card {
+  padding: 12px 16px;
+  border-radius: 25px;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.icon-button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* ---------- Side panels (keys + power-ups) ---------- */
+
+.side-panels {
+  position: absolute;
+  z-index: 5;
+  top: calc(84px + var(--safe-top));
+  right: calc(20px + var(--safe-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.mission {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 220px;
+  padding: 13px 17px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#keys {
+  color: #ffc84a;
+  font-size: 17px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.power-panel {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#powerStatus {
+  margin-top: 9px;
+  color: #8ce8ff;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* ---------- Message ---------- */
+
+.message {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(24px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 85%;
+  padding: 12px 24px;
+  color: white;
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ---------- Menu overlay (blur kept here: static screen, no cost during play) ---------- */
+
+.overlay {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(5, 10, 17, 0.65);
+  backdrop-filter: blur(7px);
+}
+
+.menu-card {
+  width: min(460px, 100%);
+  padding: 38px 25px;
+  color: white;
+  text-align: center;
+  background: linear-gradient(145deg, #28384b, #101923);
+  border: 1px solid rgba(255, 210, 120, 0.55);
+  border-radius: 20px;
+  box-shadow: 0 15px 60px rgba(0, 0, 0, 0.5);
+}
+
+.menu-card h1 {
+  margin-bottom: 14px;
+  color: #ffda8a;
+  font-size: clamp(23px, 5vw, 36px);
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.menu-card p {
+  margin-bottom: 28px;
+  color: #d5dce5;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#startButton {
+  width: 100%;
+  padding: 16px 20px;
+  color: #1c1a16;
+  background: linear-gradient(135deg, #ffe18a, #e99a24);
+  border: none;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(228, 155, 39, 0.3);
+}
+
+#startButton:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Touch controls: shown by input type, not screen width ---------- */
+
+.mobile-controls {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .mobile-controls {
+    position: absolute;
+    z-index: 10;
+    bottom: calc(17px + var(--safe-bottom));
+    left: calc(12px + var(--safe-left));
+    right: calc(12px + var(--safe-right));
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .left-controls {
+    display: flex;
+    gap: 9px;
+  }
+
+  .mobile-controls button {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: white;
+    background: rgba(17, 29, 43, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    font-size: 22px;
+    font-weight: 900;
+    pointer-events: auto;
+    touch-action: none;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+  }
+
+  .mobile-controls button:active {
+    transform: scale(0.93);
+  }
+
+  .mobile-controls button small {
+    font-size: 9px;
+  }
+
+  .mobile-controls .dash-button {
+    color: #ffe18a;
+    background: rgba(115, 64, 14, 0.92);
+  }
+
+  .message {
+    bottom: calc(100px + var(--safe-bottom));
+  }
+}
+
+/* ---------- Compact HUD for phones ---------- */
+
+@media (max-width: 768px) {
+  .hud {
+    top: calc(9px + var(--safe-top));
+    left: calc(9px + var(--safe-left));
+    right: calc(9px + var(--safe-right));
+    gap: 5px;
+  }
+
+  .hud-left { gap: 5px; }
+  .player-card { padding: 5px 8px; gap: 6px; }
+  .avatar { width: 33px; height: 33px; font-size: 20px; }
+  .hearts { font-size: 13px; }
+  .stat { padding: 6px 10px; font-size: 11px; }
+  .hud-right { gap: 5px; }
+  .speed-card { padding: 9px; font-size: 10px; }
+  .icon-button { width: 40px; height: 40px; font-size: 17px; }
+
+  .monster-status {
+    width: 34vw;
+    padding: 7px 8px;
+    font-size: 9px;
+  }
+
+  .side-panels {
+    top: calc(62px + var(--safe-top));
+    right: calc(9px + var(--safe-right));
+    gap: 6px;
+  }
+
+  .mission { max-width: 150px; padding: 8px 10px; font-size: 9px; }
+  #keys { font-size: 14px; }
+  .power-panel { padding: 8px 10px; font-size: 10px; }
+  #powerStatus { margin-top: 5px; font-size: 11px; }
+  .message { padding: 9px 14px; font-size: 10px; }
+}
+
+/* Portrait phones: move the monster bar under the HUD so it stays readable */
+@media (max-width: 560px) and (orientation: portrait) {
+  .monster-status {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 52vw;
+    margin-top: 6px;
+    transform: translateX(-50%);
+  }
+
+  .hud-left { max-width: 46vw; }
+  .side-panels { top: calc(118px + var(--safe-top)); }
+}
+
+/* Landscape phones: very little vertical room */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hud-left .stat:nth-child(4) { display: none; } /* hide timer */
+  .side-panels { top: calc(56px + var(--safe-top)); }
+  .mission { max-width: 130px; padding: 6px 9px; }
+  .mobile-controls button { width: 56px; height: 56px; }
+  .message { bottom: calc(12px + var(--safe-bottom)); }
+  .menu-card { padding: 22px 20px; }
+  .menu-card p { margin-bottom: 16px; }
+}
+
+@media (max-width: 380px) {
+  .hearts { font-size: 11px; }
+  .avatar { width: 29px; height: 29px; }
+  .mobile-controls button { width: 58px; height: 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #monsterBar { transition: none; }
+}
