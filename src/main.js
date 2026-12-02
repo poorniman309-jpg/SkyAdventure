@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import "./style.css";
+import { authEnabled, watchAuth, logIn, signUp, logOut, resetPass, friendlyError } from "./auth.js";
 
 // ==========================================
 // TEMPLE DASH - ESCAPE THE JUNGLE TEMPLE
@@ -52,6 +53,20 @@ app.innerHTML = `
       <h1 id="overlayTitle">TEMPLE DASH</h1>
       <p id="overlayText">Escape the guardian. Collect 5 golden keys. Open the lost temple portal.<br>
       Arrows / A D = lanes · Space = jump · S = slide · Shift = dash</p>
+      <div id="authBox" class="auth-box">
+        <div id="authForm">
+          <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
+          <input id="authPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+          <div class="auth-row">
+            <button id="loginBtn" class="auth-btn">LOG IN</button>
+            <button id="signupBtn" class="auth-btn">SIGN UP</button>
+          </div>
+          <button id="forgotBtn" class="auth-link">Forgot password?</button>
+          <button id="guestBtn" class="auth-link">Play as guest</button>
+        </div>
+        <div id="authError" class="auth-error"></div>
+        <div id="authUser" class="auth-user"></div>
+      </div>
       <button id="startButton">START ADVENTURE</button>
     </div>
   </div>
@@ -774,6 +789,7 @@ function moveLane(dir) {
 }
 
 document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;   // let people type in the login form
   const k = e.code;
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) e.preventDefault();
 
@@ -872,6 +888,7 @@ function endGame(won) {
     : `The guardian caught you. Score ${score()} · ${Math.floor(distance)} m · ${keys}/5 keys`;
   $("startButton").textContent = won ? "PLAY AGAIN" : "RUN AGAIN";
   $("overlay").style.display = "flex";
+  renderAuth();
 }
 
 // ==========================================
@@ -920,6 +937,7 @@ function togglePause() {
   $("overlayText").textContent = "Take a breath. The jungle will wait.";
   $("startButton").textContent = "RESUME";
   $("overlay").style.display = paused ? "flex" : "none";
+  renderAuth();
   clock.getDelta();
 }
 
@@ -929,6 +947,86 @@ $("startButton").addEventListener("click", () => {
   $("startButton").blur();
 });
 $("pauseButton").addEventListener("click", togglePause);
+
+// ==========================================
+// EMAIL LOGIN (Firebase Authentication)
+// ==========================================
+
+let currentUser = null;
+let guest = false;
+
+function authMsg(text, ok = false) {
+  const el = $("authError");
+  el.textContent = text || "";
+  el.style.color = ok ? "#9be28f" : "";
+}
+
+function renderAuth() {
+  const midRun = started && !ended;
+  const signedIn = !!currentUser;
+  const canPlay = !authEnabled || signedIn || guest || midRun;
+
+  $("authBox").style.display = midRun || !authEnabled ? "none" : "block";
+  $("authForm").style.display = signedIn || guest ? "none" : "block";
+  $("startButton").style.display = canPlay ? "block" : "none";
+
+  const box = $("authUser");
+  box.textContent = "";
+  if (signedIn || guest) {
+    const label = document.createElement("span");
+    label.textContent = signedIn ? `Signed in as ${currentUser.email}` : "Playing as guest";
+    const btn = document.createElement("button");
+    btn.className = "auth-link";
+    btn.textContent = signedIn ? "Log out" : "Log in";
+    btn.onclick = async () => {
+      if (signedIn) await logOut();
+      guest = false;
+      authMsg("");
+      renderAuth();
+    };
+    box.append(label, btn);
+  }
+}
+
+async function authAction(fn) {
+  const email = $("authEmail").value.trim();
+  const pass = $("authPass").value;
+  if (!email || !pass) return authMsg("Enter your email and password.");
+
+  document.querySelectorAll(".auth-btn").forEach((b) => (b.disabled = true));
+  authMsg("");
+  try {
+    await fn(email, pass);
+    $("authPass").value = "";
+  } catch (err) {
+    authMsg(friendlyError(err));
+  } finally {
+    document.querySelectorAll(".auth-btn").forEach((b) => (b.disabled = false));
+  }
+}
+
+$("loginBtn").addEventListener("click", () => authAction(logIn));
+$("signupBtn").addEventListener("click", () => authAction(signUp));
+$("guestBtn").addEventListener("click", () => { guest = true; renderAuth(); });
+$("authPass").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("loginBtn").click();
+});
+$("forgotBtn").addEventListener("click", async () => {
+  const email = $("authEmail").value.trim();
+  if (!email) return authMsg("Type your email first, then tap Forgot password.");
+  try {
+    await resetPass(email);
+    authMsg("Reset link sent. Check your inbox.", true);
+  } catch (err) {
+    authMsg(friendlyError(err));
+  }
+});
+
+watchAuth((user) => {
+  currentUser = user;
+  if (user) guest = false;
+  renderAuth();
+});
 
 // ==========================================
 // UPDATE LOGIC

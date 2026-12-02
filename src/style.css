@@ -428,3 +428,89 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   #monsterBar { transition: none; }
 }
+
+/* ---------- Email login ---------- */
+
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.auth-box {
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.auth-box input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 13px 14px;
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 16px;   /* 16px stops iOS from zooming on focus */
+}
+
+.auth-box input::placeholder {
+  color: #9fb0c2;
+}
+
+.auth-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.auth-btn {
+  flex: 1;
+  padding: 12px;
+  color: #ffe18a;
+  background: rgba(115, 64, 14, 0.9);
+  border: 1px solid rgba(255, 210, 120, 0.5);
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.auth-link {
+  display: block;
+  margin: 6px auto 0;
+  padding: 6px;
+  color: #cfe0f0;
+  background: none;
+  border: none;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-error {
+  min-height: 18px;
+  margin-top: 6px;
+  color: #ff9c9c;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-user {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #d5dce5;
+  font-size: 13px;
+}
+
+.auth-user .auth-link {
+  display: inline;
+  margin: 0;
+}
